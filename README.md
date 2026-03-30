@@ -95,45 +95,65 @@ python bot.py
 
 El bot arranca y queda escuchando mensajes. Enviale `/start` en Telegram para comenzar.
 
-## Deploy en Render (gratis)
+## Deploy en maquina propia (Linux)
 
-### 1. Sube el codigo a GitHub
+La forma mas simple. Un solo comando instala todo y configura el bot para que arranque automaticamente al encender la maquina.
 
-Si aun no lo has hecho:
+### Instalacion rapida
 
 ```bash
-git init
-git add .
-git commit -m "Initial commit"
-git remote add origin https://github.com/tu-usuario/botjob.git
-git push -u origin main
+git clone https://github.com/MichaelNegrete16/botjob.git
+cd botjob
+bash setup.sh
 ```
 
-### 2. Crear servicio en Render
+El script `setup.sh` hace todo automaticamente:
 
-1. Ve a [render.com](https://render.com) y crea una cuenta
-2. Click en **New > Web Service**
-3. Conecta tu repo de GitHub
-4. Configura:
-   - **Name**: `job-hunter-bot`
-   - **Runtime**: `Docker`
-   - **Instance Type**: `Free`
-5. En **Environment Variables** agrega:
-   - `TELEGRAM_BOT_TOKEN` = tu token
-   - `ADMIN_CHAT_ID` = tu chat ID
-   - `GROQ_API_KEY` = tu API key de Groq (opcional)
-6. Click en **Create Web Service**
+1. Detecta Python e instala un entorno virtual
+2. Instala las dependencias
+3. Te pide el token de Telegram, Chat ID y API key de Groq
+4. Prueba la conexion con Telegram
+5. Crea un servicio de systemd para que el bot corra 24/7
+6. Arranca el bot
 
-El bot se deploya automaticamente y queda corriendo 24/7.
+### Comandos utiles despues de instalar
 
-### Nota sobre el free tier de Render
+```bash
+sudo systemctl status jobhunter    # Ver si esta corriendo
+sudo systemctl stop jobhunter      # Detener el bot
+sudo systemctl start jobhunter     # Iniciar el bot
+sudo systemctl restart jobhunter   # Reiniciar el bot
+tail -f bot.log                    # Ver logs en vivo
+```
 
-El plan gratuito de Render suspende el servicio despues de 15 minutos sin trafico HTTP. Como este bot usa polling (no webhooks), puede suspenderse. Para evitarlo puedes:
+### Actualizar el bot
 
-- Usar un servicio como [UptimeRobot](https://uptimerobot.com/) para hacer ping cada 5 minutos
-- O cambiar a **Background Worker** en Render (tambien gratis, no se suspende)
+```bash
+cd botjob
+git pull
+sudo systemctl restart jobhunter
+```
 
-Para usar Background Worker, en Render selecciona **New > Background Worker** en vez de Web Service.
+### Desinstalar
+
+```bash
+cd botjob
+bash uninstall.sh
+```
+
+## Deploy con Docker
+
+Si prefieres usar Docker:
+
+```bash
+git clone https://github.com/MichaelNegrete16/botjob.git
+cd botjob
+cp .env.example .env
+nano .env  # editar con tus credenciales
+
+docker build -t jobhunter .
+docker run -d --name jobhunter --restart always --env-file .env jobhunter
+```
 
 ## Estructura del proyecto
 
